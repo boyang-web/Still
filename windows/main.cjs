@@ -39,6 +39,7 @@ const webPreferences = {
   preload: path.join(__dirname, "preload.cjs"),
   additionalArguments: quiet ? ["--still-login"] : [],
 };
+let journalReady;
 let panel,
   stats,
   tray,
@@ -71,9 +72,12 @@ function call(win, script) {
   return win.webContents.executeJavaScript(script);
 }
 async function refresh() {
-  if (!stats || stats.webContents.isLoadingMainFrame()) return;
+  const target = stats;
+  if (!target || !journalReady) return;
+  await journalReady;
+  if (target !== stats) return;
   const data = await call(panel, "JSON.stringify({logs:db.logs,font:db.font})");
-  if (stats) await call(stats, "receive(" + data + ")");
+  if (stats === target) await call(target, "receive(" + data + ")");
 }
 async function journal() {
   if (!stats) {
@@ -86,8 +90,9 @@ async function journal() {
     });
     stats.on("closed", () => {
       stats = null;
+      journalReady = null;
     });
-    await stats.loadFile(path.join(__dirname, "../ui/stats.html"));
+    journalReady = stats.loadFile(path.join(__dirname, "../ui/stats.html"));
   }
   if (stats) {
     await refresh();
@@ -183,10 +188,17 @@ async function check() {
   await journal();
   const second = await call(
     stats,
-    `(()=>{period=2;reset();document.querySelector('.today').click();return subset.length===1})()`,
+    `(()=>{period=2;reset();document.querySelector('.today').click();return {period,count:subset.length,rows:logs.length,rendered:document.querySelectorAll('article').length}})()`,
   );
-  trace("journal=" + second);
-  if (!first || !second || !panel.isVisible()) throw Error("Smoke test failed");
+  trace("journal=" + JSON.stringify(second));
+  if (
+    !first ||
+    second.period !== 0 ||
+    second.count !== 1 ||
+    second.rendered !== 1 ||
+    !panel.isVisible()
+  )
+    throw Error("Smoke test failed");
   app.exit(0);
 }
 app.on("second-instance", () => {

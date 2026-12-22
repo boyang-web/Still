@@ -401,6 +401,18 @@
   .example .num {
     font-size: 22px;
   }
+  .fonts {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .fonts legend {
+    padding: 0 0 6px;
+    font-size: 17px;
+    color: var(--red);
+    letter-spacing: 0.15em;
+  }
   .options .group {
     border-top: 1px solid var(--line);
     margin-top: 8px;
@@ -967,7 +979,9 @@
       "settings",
       `<header class=handle><button onclick="home()">‹ 返回</button>偏好设置</header>
  <div class=preview><div class=example><div class=brand><i></i>Still.</div><div class=num>32:16</div>eeen正在专注</div></div>
+ <fieldset class=fonts><legend>字体</legend>
  ${["字标", "计时数字", "中文"].map((v, k) => pick(v, k === 2 ? chinese : latin, db.font[k], "choose(" + k + ",+this.value)")).join("")}
+ </fieldset>
  <div class=group><label>登录时自动启动<input id=login type=checkbox disabled onchange="this.disabled=true;send(-7,+this.checked)"></label><small id=loginNote class=mute></small><label>窗口置顶<input type=checkbox ${db.pin ? "checked" : ""} onchange="db.pin=this.checked;save();fit()"></label>
  <label>不透明度<input type=range min=20 max=100 step=1 value="${db.opacity}" oninput="opacityChange(this.value)"><output>${db.opacity}%</output></label>
  <small class=mute>仅专注书签生效，鼠标移入时恢复清晰。</small></div>
