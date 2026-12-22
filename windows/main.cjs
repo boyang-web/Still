@@ -170,6 +170,28 @@ ipcMain.on("panel", (event, args) => {
   } else if (focus && !panel.isVisible()) panel.show();
 });
 ipcMain.on("status", async (event, data) => {
+  if (event.sender !== stats?.webContents) return;
+  if (["csv", "json"].includes(data.format) && typeof data.text === "string") {
+    const target = stats;
+    const result = await dialog.showSaveDialog(target, {
+      defaultPath: "Still." + data.format,
+      filters: [{ name: data.format.toUpperCase(), extensions: [data.format] }],
+    });
+    if (result.canceled) return;
+    try {
+      await fs.promises.writeFile(result.filePath, data.text, "utf8");
+      if (!target.isDestroyed()) await call(target, "exportResult('导出完成')");
+    } catch {
+      if (!target.isDestroyed())
+        await call(target, "exportResult('写入失败，请选择其他位置。')");
+    }
+    return;
+  }
+  if (Array.isArray(data.remove) && data.remove.every(Number.isFinite)) {
+    await call(panel, "deleteSaved(" + JSON.stringify(data.remove) + ")");
+    await refresh();
+    return;
+  }
   if (
     event.sender !== stats?.webContents ||
     !Number.isFinite(data.start) ||

@@ -44,3 +44,5 @@ npm run dist:win
 3. 推送 main，等待 Build 工作流两个任务通过。核对 Windows 安装后启动测试和 macOS 镜像校验结果。
 4. 从同一个提交的构建下载两个产物，生成 SHA256SUMS.txt，先创建 GitHub Release 草稿。核对版本、目标提交和文件，再正式发布。工作流不会自动对外发布。
 5. 本地签名不提供开发者身份认证。发布者证书、Apple 公证和自动更新暂未接入。
+
+可在 Actions 手动运行 Prepare release draft，输入 main 当前提交已成功的 Build 运行编号。工作流会验证提交、生成校验清单和发布草稿，正式发布仍需单独操作。

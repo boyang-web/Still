@@ -37,3 +37,33 @@ test("views parse and preferences stay independent", () => {
   assert.ok(html.includes("eeen正在专注"));
   assert.ok(!html.includes("字体方案"));
 });
+const { exportRecords, remainingRecords } = require("../ui/records.js");
+test("export preserves notes and includes unsuccessful sessions with zero counted time", () => {
+  const rows = [
+    {
+      title: "=1+1",
+      start: 1000,
+      end: 6000,
+      workSec: 4,
+      restSec: 1,
+      failed: true,
+      mode: 2,
+      cat: "阅读",
+      out: '第一行, "摘录"\n第二行',
+    },
+  ];
+  assert.deepEqual(JSON.parse(exportRecords(rows, "json")).records, rows);
+  const csv = exportRecords(rows, "csv");
+  assert.equal(csv.charCodeAt(0), 0xfeff);
+  assert.ok(
+    csv.includes("'=1+1") &&
+      csv.includes('""摘录""') &&
+      csv.includes('"0","未成功"'),
+  );
+});
+test("only confirmed IDs are removed, including during a concurrent save", () => {
+  const rows = [{ start: 3 }, { start: 2 }, { start: 1 }];
+  assert.deepEqual(remainingRecords(rows, [2]), [rows[0], rows[2]]);
+  assert.deepEqual(remainingRecords(rows, [1, 2]), [rows[0]]);
+  assert.equal(rows.length, 3);
+});

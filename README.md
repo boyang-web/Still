@@ -54,6 +54,6 @@ Windows 安装包未做发布者签名，macOS 使用本地签名，未经 Apple
 
 ## 数据和开发
 
-核心功能离线运行，无需账号。标题、感想、计时状态和偏好保存在本机。当前没有云同步和内置备份，请在清理应用数据前查看[数据说明](docs/privacy.md)。
+核心功能离线运行，无需账号。标题、感想、计时状态和偏好保存在本机。可在「统计 → 数据管理」导出 CSV 或 JSON，暂不支持导入和云同步，请在清理应用数据前查看[数据说明](docs/privacy.md)。
 
 [开发与构建](docs/development.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [第三方许可](THIRD_PARTY_NOTICES.md) · [报告问题](https://github.com/boyang-web/Still/issues/new/choose)

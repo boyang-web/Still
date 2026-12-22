@@ -1,0 +1,33 @@
+name: Prepare release draft
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful Build run ID for this main commit
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source and assemble a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg sha "$GITHUB_SHA" '.head_sha==$sha and .name=="Build" and .event=="push" and .head_branch=="main" and .conclusion=="success"'
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh run download "$RUN_ID" -n Windows -D dist
+          gh run download "$RUN_ID" -n macOS -D dist
+          cd dist
+          files=("Still-$version-Windows-x64-Setup.exe" "Still-$version-macOS-Universal.dmg")
+          sha256sum "${files[@]}" | tee SHA256SUMS.txt
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Still. v$version" --notes-file "../docs/release-$version.md" "${files[@]}" SHA256SUMS.txt

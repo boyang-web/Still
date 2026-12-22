@@ -475,6 +475,64 @@
       margin-inline: auto;
     }
   }
+  .manage {
+    border-left: 1px solid var(--line);
+    padding-left: 18px;
+    font-size: 14px;
+  }
+  .remove {
+    font-size: 14px;
+    color: #895846;
+  }
+  dialog {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--red);
+    color: inherit;
+    width: min(406px, 90vw);
+    padding: 25px;
+    background: #fff5e7 url(paper.svg);
+    box-shadow: 0 16px 48px #441c1024;
+  }
+  dialog::backdrop {
+    background: #351d143b;
+  }
+  dialog p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  dialog button {
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+  }
+  dialog .danger {
+    color: var(--red);
+  }
+  dialog .final {
+    background: var(--red);
+    color: #fff7ec;
+  }
+  dialog .line {
+    margin-bottom: 0;
+  }
+  #result {
+    font-size: 14px;
+    margin-top: 9px;
+  }
+  @media (max-width: 680px) {
+    nav,
+    header {
+      gap: 5px;
+    }
+    nav button {
+      padding-inline: 6px;
+    }
+    .row {
+      flex-wrap: wrap;
+    }
+    .row div {
+      min-width: 110px;
+    }
+  }
 </style>
 <main>
   <header>
@@ -489,7 +547,10 @@
         /></svg
       >Still.</b
     >
-    <nav id="period"></nav>
+    <nav>
+      <nav id="period"></nav>
+      <button class="manage" onclick="manage()">数据管理</button>
+    </nav>
   </header>
   <div class="line">
     <h2 id="range"></h2>
@@ -524,6 +585,13 @@
     <div id="rows"></div>
   </div>
 </main>
+<dialog id="dataBox" aria-labelledby="heading">
+  <h2 id="heading"></h2>
+  <p id="description"></p>
+  <div id="choices"></div>
+  <div id="result" role="status"></div>
+</dialog>
+<script src="records.js"></script>
 <script>
   const $ = (id) => document.getElementById(id),
     periods = ["日", "周", "月"],
@@ -598,9 +666,96 @@
     period = 0;
     reset();
   }
+  function modal(title, text, actions) {
+    $("heading").textContent = title;
+    $("description").textContent = text;
+    $("result").textContent = "";
+    $("choices").innerHTML = actions;
+    if (!$("dataBox").open) $("dataBox").showModal();
+    $("cancel").focus();
+  }
+  function closeData() {
+    $("dataBox").close();
+  }
+  const cancelButton =
+    '<button id="cancel" onclick="closeData()">取消</button>';
+  function manage() {
+    const disabled = logs.length ? "" : "disabled";
+    modal(
+      "数据管理",
+      "共 " +
+        logs.length +
+        " 条已保存记录，包含未成功记录。导出和清空均覆盖所有日期与分类。",
+      `
+      <div class=line><button ${disabled} onclick="download('csv')">导出 CSV</button><button ${disabled} onclick="download('json')">导出 JSON</button></div>
+      <div class=line><button ${disabled} class=danger onclick="requestRemoval()">清空全部记录</button><button id=cancel onclick="closeData()">关闭</button></div>`,
+    );
+  }
+  function download(format) {
+    const text = exportRecords(logs, format);
+    $("result").textContent = "";
+    if (port) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([text], { type: "text/plain;charset=utf-8" }),
+      );
+      link.download = "Still." + format;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } else post({ format, text });
+  }
+  function exportResult(message) {
+    $("result").textContent = message;
+  }
+  function requestRemoval(start) {
+    const all = start === undefined;
+    const targets = all ? logs.slice() : logs.filter((r) => r.start === start);
+    if (!targets.length) return;
+    const ids = targets.map((r) => r.start);
+    const title = all
+      ? "清空全部 " + ids.length + " 条记录？"
+      : "删除这次专注？";
+    const desc = all
+      ? "这包括所有日期的记录与感想。设置和进行中的专注不受影响。建议先导出。"
+      : "「" +
+        targets[0].title +
+        "」 · " +
+        new Date(start).toLocaleString("zh-CN");
+    modal(
+      title,
+      desc,
+      "<div class=line>" +
+        cancelButton +
+        "<button class=danger id=next>继续确认</button></div>",
+    );
+    $("next").onclick = () => {
+      modal(
+        "最后确认",
+        (all
+          ? "清空后所有历史统计将重置。"
+          : "这次专注和感想将从历史中移除。") + "此操作无法撤销。",
+        "<div class=line><button class=final id=removeNow>" +
+          (all ? "确认清空全部" : "确认删除") +
+          "</button>" +
+          cancelButton +
+          "</div>",
+      );
+      $("removeNow").onclick = () => {
+        post({ remove: ids });
+        closeData();
+        if (all) {
+          selected = "";
+          $("query").value = "";
+        }
+      };
+    };
+  }
   function statusChange(start) {
     const r = logs.find((r) => r.start === start);
     const data = { start, failed: !r.failed };
+    post(data);
+  }
+  function post(data) {
     if (port) port.postMessage(data);
     else if (window.stillHost) window.stillHost.status(data);
     else window.webkit.messageHandlers.status.postMessage(data);
@@ -853,6 +1008,7 @@
         new Option("全部分类", ""),
         ...[...new Set(subset.map(cat))].map((n) => new Option(n, n)),
       );
+      if (!subset.some((r) => cat(r) === selected)) selected = "";
       $("filter").value = selected;
       list();
     } else {
@@ -935,7 +1091,9 @@
             r.start +
             ')">' +
             (r.failed ? "未成功" : "已成功") +
-            "</button></article>"
+            '</button><button class=remove onclick="requestRemoval(' +
+            r.start +
+            ')">删除</button></article>'
           );
         })
         .join("") ||

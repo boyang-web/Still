@@ -196,7 +196,29 @@ class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
   ) {
     if message.name == "status" {
       guard message.webView === stats, message.frameInfo.isMainFrame,
-        let values = message.body as? [String: Any], let start = values["start"] as? Double,
+        let values = message.body as? [String: Any]
+      else { return }
+      if let format = values["format"] as? String, ["csv", "json"].contains(format),
+        let text = values["text"] as? String, let book = book
+      {
+        let picker = NSSavePanel()
+        picker.nameFieldStringValue = "Still." + format
+        picker.beginSheetModal(for: book) { result in
+          guard result == .OK, let url = picker.url else { return }
+          do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            self.stats?.evaluateJavaScript("exportResult('导出完成')")
+          } catch { self.stats?.evaluateJavaScript("exportResult('写入失败，请选择其他位置。')") }
+        }
+        return
+      }
+      if let ids = values["remove"] as? [Double] {
+        web.callAsyncJavaScript("deleteSaved(ids)", arguments: ["ids": ids], in: nil, in: .page) {
+          _ in self.refresh()
+        }
+        return
+      }
+      guard let start = values["start"] as? Double,
         let failed = values["failed"] as? Bool
       else { return }
       web.callAsyncJavaScript(

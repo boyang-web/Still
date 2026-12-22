@@ -19,6 +19,6 @@ Windows 包没有发布者签名，macOS 包仅作本地签名，未经 Apple �
 
 ## 使用提示
 
-合盖前请手动暂停。应用尚无云同步和内置备份。旧版记录缺少暂停明细时按结束日汇总。
+合盖前请手动暂停。支持 CSV 和 JSON 导出，暂不支持导入和云同步。删除单次记录和清空历史都需要两次确认。旧版记录缺少暂停明细时按结束日汇总。
 
 [使用指南](https://github.com/boyang-web/Still/blob/v1.0.0/docs/guide.md) · [反馈问题](https://github.com/boyang-web/Still/issues/new/choose)

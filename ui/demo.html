@@ -560,6 +560,7 @@
 </style>
 <main></main>
 <div id="err"></div>
+<script src="records.js"></script>
 <script src="timer.js"></script>
 <script>
   const host = window.stillHost || window.webkit?.messageHandlers?.still,
@@ -875,6 +876,19 @@
     m.classList.add("saved-flash");
     send(-5);
   }
+  function deleteSaved(ids) {
+    const prev = db.logs;
+    db.logs = remainingRecords(prev, ids);
+    try {
+      save();
+    } catch (e) {
+      db.logs = prev;
+      throw e;
+    }
+    if (screenId === "home")
+      for (const item of document.querySelectorAll("#cats option"))
+        if (!db.logs.some((r) => r.cat === item.textContent)) item.remove();
+  }
   function journal() {
     if (host) send(-4);
     else statsTab = window.open("stats.html", "StillStats");
@@ -888,7 +902,8 @@
     ) {
       const channel = e.ports[0];
       channel.onmessage = ({ data }) => {
-        setFailed(data.start, data.failed);
+        if (data.remove) deleteSaved(data.remove);
+        else setFailed(data.start, data.failed);
         channel.postMessage({ logs: db.logs, font: db.font });
       };
       channel.postMessage({ logs: db.logs, font: db.font });
