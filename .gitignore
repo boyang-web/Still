@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+*.app/
+*.dmg
+*.exe
+*.log
+.env*
+# Local concept studies and the pre-release working copy
+/Demo/
+/fonts/
+/*.html
+/*.png

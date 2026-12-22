@@ -1,0 +1,40 @@
+{
+  "name": "still-desktop",
+  "productName": "Still",
+  "version": "1.0.0",
+  "description": "Still. — 书签式桌面专注计时器",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "boyang-web",
+  "homepage": "https://github.com/boyang-web/Still",
+  "repository": "github:boyang-web/Still",
+  "main": "windows/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "prettier": "3.10.3"
+  },
+  "build": {
+    "appId": "com.boyangweb.still",
+    "files": [
+      "windows/*.cjs",
+      "ui/**/*",
+      "assets/Still.ico"
+    ],
+    "win": {
+      "icon": "assets/Still.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "artifactName": "Still-${version}-Windows-x64-Setup.exe"
+    }
+  }
+}

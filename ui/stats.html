@@ -1,0 +1,966 @@
+<!doctype html><meta charset="utf-8" /><title>Still. 统计与记录</title>
+<style>
+  @font-face {
+    font-family: bodonimoda;
+    src: url(fonts/bodonimoda.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: comfortaa;
+    src: url(fonts/comfortaa.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: fraunces;
+    src: url(fonts/fraunces.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: mashanzheng;
+    src: url(fonts/mashanzheng.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: monoton;
+    src: url(fonts/monoton.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: notosanssc;
+    src: url(fonts/notosanssc.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: silkscreen;
+    src: url(fonts/silkscreen.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: spacegrotesk;
+    src: url(fonts/spacegrotesk.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: zcoolkuaile;
+    src: url(fonts/zcoolkuaile.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: zcoolxiaowei;
+    src: url(fonts/zcoolxiaowei.ttf);
+    font-weight: 100 900;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: #582d25;
+    background: #fff5e7 url(paper.svg);
+    --red: #a34430;
+    --line: #76331631;
+    font:
+      16px var(--cn, zcoolxiaowei),
+      serif;
+  }
+  body:before {
+    content: "";
+    position: fixed;
+    inset: 0 9px;
+    border-inline: 1px solid var(--line);
+    pointer-events: none;
+  }
+  body:after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    box-shadow:
+      inset 0 4px #ad5036,
+      inset 0 6px #e4bfa2,
+      inset 0 0 25px #ad74391c;
+    pointer-events: none;
+  }
+  main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 0 6% 40px;
+  }
+  header,
+  .line,
+  nav,
+  .metrics,
+  .row,
+  .filter,
+  .key,
+  .cat,
+  section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header {
+    height: 88px;
+    border-bottom: 1px solid var(--line);
+  }
+  b {
+    font: 760 33px var(--logo);
+    color: var(--red);
+    letter-spacing: -1px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
+  }
+  b:before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 53px;
+    background: #aa4f35;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    margin-top: -35px;
+  }
+  b svg {
+    position: absolute;
+    color: #fff4df;
+    width: 21px;
+    margin: -42px 0 0 6px;
+  }
+  button,
+  select,
+  input {
+    cursor: pointer;
+    background: none;
+    color: inherit;
+    border: 0;
+    font: inherit;
+    padding: 6px;
+  }
+  button:hover,
+  .on {
+    color: var(--red);
+  }
+  button:disabled {
+    opacity: 0.36;
+    cursor: default;
+  }
+  nav button {
+    padding: 9px 16px;
+  }
+  nav .on {
+    border-bottom: 2px solid;
+  }
+  .line {
+    margin: 23px 0 12px;
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 400;
+    margin: 0;
+  }
+  small {
+    font:
+      13px -apple-system,
+      sans-serif;
+    color: #845e50;
+  }
+  .metrics {
+    margin: 26px 0;
+    align-items: end;
+  }
+  .metrics div {
+    display: grid;
+    gap: 8px;
+  }
+  strong {
+    font: 23px var(--digits);
+    letter-spacing: -0.7px;
+  }
+  .metrics div:first-child strong {
+    font-size: clamp(31px, 4.7vw, 55px);
+    color: #8b3a28;
+  }
+  section {
+    border-block: 1px solid var(--line);
+    padding: 22px 0;
+    gap: 6%;
+    align-items: start;
+  }
+  #visual {
+    flex: 1;
+    min-width: 0;
+  }
+  aside {
+    width: 36%;
+    max-height: 330px;
+    overflow: auto;
+  }
+  .daily {
+    display: block;
+  }
+  .daily aside {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .daily #cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 23px;
+  }
+  .daily .cat {
+    width: auto;
+    padding: 2px 0;
+  }
+  .cat {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 15px;
+    text-align: left;
+  }
+  .cat i,
+  .segment {
+    background: var(--color);
+  }
+  .cat i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex: none;
+  }
+  .cat span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cat em {
+    width: 28%;
+    height: 6px;
+    background: linear-gradient(
+      to right,
+      var(--color) var(--share),
+      #dfccb8 var(--share)
+    );
+  }
+  .daily .cat em {
+    display: none;
+  }
+  .daily .cat span {
+    flex: auto;
+  }
+  .axis {
+    height: 12px;
+    background: #e6d6c3;
+    position: relative;
+    margin: 24px 0 34px;
+  }
+  .segment {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    min-width: 2px;
+    padding: 0;
+  }
+  .segment:hover {
+    outline: 2px solid var(--color);
+    z-index: 1;
+  }
+  .estimated {
+    background: repeating-linear-gradient(
+      120deg,
+      var(--color) 0 2px,
+      transparent 2px 4px
+    );
+  }
+  .tick {
+    position: absolute;
+    top: -7px;
+    width: 1px;
+    height: 5px;
+    background: #995d40aa;
+  }
+  .tick small {
+    position: absolute;
+    top: 25px;
+    transform: translateX(-50%);
+    font-size: 12px;
+  }
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin: 24px 0 0;
+    height: 216px;
+    background: repeating-linear-gradient(
+      to top,
+      transparent 0 45px,
+      #773e251c 45px 46px
+    );
+  }
+  .week button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-direction: column;
+    gap: 8px;
+    padding: 5px 0;
+  }
+  .week i {
+    width: 47%;
+    background: #bd7356;
+  }
+  .week button:hover i {
+    background: var(--red);
+  }
+  .week small {
+    font-size: 11px;
+  }
+  .monthly {
+    display: block;
+  }
+  .monthly aside {
+    margin-top: 22px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    width: 100%;
+    max-height: none;
+  }
+  .monthly #cats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(206px, 1fr));
+    column-gap: 32px;
+    margin-top: 6px;
+  }
+  .calendar {
+    display: grid;
+    grid-template-columns: 34px repeat(var(--weeks), minmax(0, 1fr));
+    gap: clamp(3px, 0.45vw, 6px);
+    align-items: center;
+    margin: 18px 0 13px;
+    position: relative;
+  }
+  .calendar small,
+  .key small,
+  .tip {
+    font:
+      12px -apple-system,
+      sans-serif;
+    white-space: nowrap;
+  }
+  .calendar button,
+  .key i {
+    background: var(--shade);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px #76331617;
+  }
+  .calendar button {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    position: relative;
+  }
+  .calendar button:hover,
+  .calendar button:focus-visible {
+    outline: 1.5px solid #632821;
+    outline-offset: 1px;
+  }
+  .calendar button.today:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #632821;
+    border-radius: 3px;
+  }
+  .tip {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    background: #582d25;
+    color: #fff5e7;
+    padding: 7px 11px;
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: 0 2px 6px #2222;
+  }
+  .key {
+    justify-content: end;
+    gap: 4px;
+  }
+  .key i {
+    width: 13px;
+    height: 13px;
+  }
+  .key small:first-child {
+    margin-right: auto;
+  }
+  input,
+  select {
+    width: 128px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  input {
+    cursor: text;
+  }
+  .row {
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    padding: 17px 0;
+    gap: 18px;
+  }
+  .row div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .row p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: #7c4c3b;
+    white-space: pre-wrap;
+    margin: 6px 0;
+  }
+  .row strong {
+    font-size: 16px;
+  }
+  .state {
+    font-size: 14px;
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+  }
+  .state.failed {
+    background: #e7d8c8;
+    color: #79594e;
+  }
+  .row:target,
+  .highlight {
+    background: #c17a4422;
+  }
+  .empty {
+    margin: 22px 0;
+    line-height: 1.6;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 750px) {
+    .metrics {
+      flex-wrap: wrap;
+    }
+    .metrics strong {
+      font-size: 18px;
+    }
+    section {
+      display: block;
+    }
+    aside {
+      margin-top: 20px;
+      width: 100%;
+    }
+    .row {
+      gap: 8px;
+    }
+    .row small {
+      font-size: 11px;
+    }
+    main {
+      padding-inline: 5%;
+    }
+    .filter {
+      gap: 4px;
+    }
+    .calendar {
+      margin-inline: auto;
+    }
+  }
+</style>
+<main>
+  <header>
+    <b
+      ><svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 256 256"
+        fill="currentColor"
+      >
+        <path
+          d="M211.84,134.81l-59.79,60.47,0,0a15.75,15.75,0,0,1-11.2,4.68H75.32L45.66,229.66a8,8,0,0,1-11.32-11.32l22.59-22.58h0L124.7,128H209A4,4,0,0,1,211.84,134.81ZM216.7,30.57a64,64,0,0,0-85.9,4.14l-9.6,9.48A4,4,0,0,0,120,47v63l55-55a8,8,0,0,1,11.31,11.31L140.71,112h88.38a4,4,0,0,0,3.56-2.16A64.08,64.08,0,0,0,216.7,30.57ZM62.83,167.23,104,126.06V70.76a4,4,0,0,0-6.81-2.84L60.69,104A15.9,15.9,0,0,0,56,115.31V164.4A4,4,0,0,0,62.83,167.23Z"
+        /></svg
+      >Still.</b
+    >
+    <nav id="period"></nav>
+  </header>
+  <div class="line">
+    <h2 id="range"></h2>
+    <div>
+      <button aria-label="上一期" onclick="move(-1)">‹</button
+      ><button
+        onclick="
+          offset = 0;
+          reset();
+        "
+      >
+        回到今天</button
+      ><button id="forward" aria-label="下一期" onclick="move(1)">›</button>
+    </div>
+  </div>
+  <div class="metrics" id="metrics"></div>
+  <section id="plots">
+    <div id="visual"></div>
+    <aside>
+      <div id="catTitle">分类分布</div>
+      <div id="cats"></div>
+    </aside>
+  </section>
+  <div id="journal">
+    <div class="line">
+      <h2>专注记录</h2>
+      <div class="filter">
+        <select aria-label="分类" id="filter"></select
+        ><input type="search" id="query" placeholder="搜索标题或成果" />
+      </div>
+    </div>
+    <div id="rows"></div>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id),
+    periods = ["日", "周", "月"],
+    modes = ["正计时", "倒计时", "番茄钟"];
+  const esc = (s) =>
+    String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  const pad = (x) => String(x).padStart(2, "0"),
+    md = (d) => d.getMonth() + 1 + "月" + d.getDate() + "日",
+    hm = (d) => pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const dur = (n) =>
+    n >= 3600
+      ? Math.floor(n / 3600) + "h " + pad(Math.floor(n / 60) % 60) + "m"
+      : n >= 60
+        ? Math.floor(n / 60) + "m " + pad(n % 60) + "s"
+        : n + "s";
+  const cat = (r) => r.cat || "未分类",
+    dayNum = (d) =>
+      Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  const colors = [
+      "#ac5036",
+      "#73816a",
+      "#c8974e",
+      "#718493",
+      "#866052",
+      "#a77880",
+    ],
+    shades = ["#ede1d0", "#efc3a5", "#d98b65", "#b45338", "#803223"];
+  const levels = ["0", "不足 1 小时", "1–2 小时", "2–4 小时", "4 小时以上"];
+  let logs = [],
+    period = 0,
+    offset = 0,
+    subset = [],
+    limit = 40,
+    selected = "",
+    days = [],
+    port;
+  function receive(data) {
+    logs = data.logs;
+    const [l, d, c] = data.font;
+    const latin = [
+      "fraunces",
+      "spacegrotesk",
+      "silkscreen",
+      "bodonimoda",
+      "monoton",
+      "comfortaa",
+    ];
+    for (let [k, v] of Object.entries({
+      logo: latin[l],
+      digits: latin[d],
+      cn: ["zcoolxiaowei", "notosanssc", "zcoolkuaile", "mashanzheng"][c],
+    }))
+      document.body.style.setProperty("--" + k, v);
+    draw();
+  }
+  function reset() {
+    selected = "";
+    $("query").value = "";
+    limit = 40;
+    draw();
+  }
+  function move(n) {
+    offset = Math.min(0, offset + n);
+    reset();
+  }
+  function openDay(i) {
+    offset = dayNum(days[i]) - dayNum(new Date());
+    period = 0;
+    reset();
+  }
+  function statusChange(start) {
+    const r = logs.find((r) => r.start === start);
+    const data = { start, failed: !r.failed };
+    if (port) port.postMessage(data);
+    else if (window.stillHost) window.stillHost.status(data);
+    else window.webkit.messageHandlers.status.postMessage(data);
+  }
+  function heatmap(from, to, now) {
+    const first = new Date(from.getFullYear(), from.getMonth() - 5, 1);
+    const length = dayNum(to) - dayNum(first),
+      lead = first.getDay();
+    const weeks = Math.ceil((lead + length) / 7),
+      values = Array(length).fill(0);
+    for (const r of logs) {
+      if (r.failed || r.end < +first || r.start >= +to) continue;
+      if (!r.segments?.length) {
+        const i = dayNum(new Date(r.end)) - dayNum(first);
+        if (i >= 0 && i < length) values[i] += r.workSec + r.restSec;
+        continue;
+      }
+      let elapsed = 0;
+      for (const [start, end] of r.segments) {
+        for (let at = Math.max(start, +first); at < Math.min(end, +to);) {
+          const date = new Date(at),
+            i = dayNum(date) - dayNum(first);
+          const next = Math.min(end, +to, date.setHours(24, 0, 0, 0));
+          values[i] +=
+            Math.floor((elapsed + next - start) / 1000) -
+            Math.floor((elapsed + at - start) / 1000);
+          at = next;
+        }
+        elapsed += end - start;
+      }
+    }
+    const grid = ["一", "三", "五"].map(
+      (n, i) => `<small style="grid-area:${3 + i * 2}/1">周${n}</small>`,
+    );
+    values.forEach((v, i) => {
+      const dt = new Date(first.getFullYear(), first.getMonth(), 1 + i),
+        col = 2 + Math.floor((lead + i) / 7);
+      if (dt.getDate() === 1)
+        grid.push(
+          `<small style="grid-area:1/${col}">${dt.getMonth() + 1}月</small>`,
+        );
+      if (dt > now) return;
+      const diff = dayNum(dt) - dayNum(now),
+        level =
+          Number(v > 0) +
+          Number(v >= 3600) +
+          Number(v >= 7200) +
+          Number(v >= 14400);
+      const label =
+        dt.getFullYear() + "年" + md(dt) + " · " + (v ? dur(v) : "无专注记录");
+      grid.push(
+        `<button class="${diff === 0 ? "today" : ""}" style="grid-area:${2 + dt.getDay()}/${col};--shade:${shades[level]}" aria-label="${label}" onclick="offset=${diff};period=0;reset()"></button>`,
+      );
+    });
+    $("visual").innerHTML =
+      `近六个月的专注分布<div class="calendar" style="--weeks:${weeks}">${grid.join("")}</div><div class=key><small>点击方格查看当天记录</small><small>少</small>${shades.map((c, i) => '<i title="' + levels[i] + '" style="--shade:' + c + '"></i>').join("")}<small>多</small></div><div class=tip hidden></div>`;
+    const tip = document.querySelector(".tip");
+    for (const btn of document.querySelectorAll(".calendar button")) {
+      btn.onmouseenter = btn.onfocus = () => {
+        const box = btn.getBoundingClientRect();
+        tip.textContent = btn.getAttribute("aria-label");
+        tip.hidden = false;
+        const margin = tip.offsetWidth / 2 + 8;
+        tip.style.left =
+          Math.max(
+            margin,
+            Math.min(innerWidth - margin, box.x + box.width / 2),
+          ) + "px";
+        tip.style.top =
+          (box.top > 48 ? box.top - 6 : box.bottom + tip.offsetHeight + 6) +
+          "px";
+      };
+      btn.onmouseleave = btn.onblur = () => (tip.hidden = true);
+    }
+  }
+  window.addEventListener("scroll", () => {
+    const tip = document.querySelector(".tip");
+    if (tip) tip.hidden = true;
+  });
+  function draw() {
+    const now = new Date(),
+      y = now.getFullYear(),
+      m = now.getMonth(),
+      d = now.getDate();
+    let from, count, title;
+    if (!period) {
+      from = new Date(y, m, d + offset);
+      count = 1;
+      title = from.getFullYear() + "年" + md(from);
+    } else if (period === 1) {
+      from = new Date(y, m, d - ((now.getDay() + 6) % 7) + offset * 7);
+      count = 7;
+    } else {
+      from = new Date(y, m + offset, 1);
+      count = new Date(y, m + offset + 1, 0).getDate();
+      title = from.getFullYear() + "年" + (from.getMonth() + 1) + "月";
+    }
+    days = Array.from(
+      { length: count + 1 },
+      (_, i) =>
+        new Date(from.getFullYear(), from.getMonth(), from.getDate() + i),
+    );
+    if (period === 1)
+      title = from.getFullYear() + "年" + md(from) + " — " + md(days[6]);
+    const to = days[count],
+      bins = Array(count).fill(0),
+      groups = new Map(),
+      spans = [];
+    subset = [];
+    let total = 0,
+      longest = 0,
+      success = 0;
+    for (const r of logs) {
+      if (r.end < +from || r.start >= +to) continue;
+      let seconds = 0,
+        visible = false;
+      if (r.segments?.length) {
+        let elapsed = 0;
+        for (const [s, e] of r.segments) {
+          if (e > +from && s < +to) {
+            for (let i = 0; i < count; i++) {
+              const lo = Math.max(s, +days[i]),
+                hi = Math.min(e, +days[i + 1]);
+              if (hi <= lo) continue;
+              visible = true;
+              if (!r.failed) {
+                const t =
+                  Math.floor((elapsed + hi - s) / 1000) -
+                  Math.floor((elapsed + lo - s) / 1000);
+                seconds += t;
+                bins[i] += t;
+                if (!period) spans.push({ lo, hi, r });
+              }
+            }
+          }
+          elapsed += e - s;
+        }
+      } else if (r.end >= +from && r.end < +to) {
+        visible = true;
+        if (!r.failed) {
+          seconds = r.workSec + r.restSec;
+          bins[dayNum(new Date(r.end)) - dayNum(from)] += seconds;
+          const estimated =
+            r.end - r.start - seconds * 1000 >= 1000 || r.start < +from;
+          if (!period && seconds)
+            spans.push({
+              lo: Math.max(r.start, +from),
+              hi: r.end,
+              r,
+              estimated,
+            });
+        }
+      }
+      if (!visible && !(r.start === r.end && r.start >= +from && r.start < +to))
+        continue;
+      subset.push({ ...r, seconds });
+      if (!r.failed) {
+        success++;
+        total += seconds;
+        longest = Math.max(longest, seconds);
+        groups.set(cat(r), (groups.get(cat(r)) || 0) + seconds);
+      }
+    }
+    $("period").innerHTML = periods
+      .map(
+        (v, i) =>
+          '<button class="' +
+          (period === i ? "on" : "") +
+          '" onclick="period=' +
+          i +
+          ';offset=0;reset()">' +
+          v +
+          "</button>",
+      )
+      .join("");
+    $("forward").disabled = !offset;
+    $("range").textContent = title;
+    $("metrics").innerHTML = [
+      ["专注时长", dur(total)],
+      ["成功次数", success],
+      ["单次平均", success ? dur(Math.round(total / success)) : "—"],
+      ["最长一次", success ? dur(longest) : "—"],
+    ]
+      .map(
+        ([k, v]) =>
+          "<div><small>" + k + "</small><strong>" + v + "</strong></div>",
+      )
+      .join("");
+    $("journal").hidden = !!period;
+    $("plots").className = ["daily", "", "monthly"][period];
+    $("catTitle").textContent = period === 2 ? "所选月分类分布" : "分类分布";
+    $("catTitle").hidden = !period;
+    const ranked = [...groups].sort((a, b) => b[1] - a[1]);
+    const palette = new Map(
+      ranked.map(([key], i) => [key, colors[i % colors.length]]),
+    );
+    $("cats").innerHTML =
+      ranked
+        .map(
+          ([n, s], i) =>
+            '<div class=cat style="--color:' +
+            palette.get(n) +
+            ";--share:" +
+            (s / (total || 1)) * 100 +
+            '%"><i></i><span>' +
+            esc(n) +
+            "</span><em></em><small>" +
+            dur(s) +
+            "</small></div>",
+        )
+        .join("") || "<small>暂无成功记录</small>";
+    const weekday = [..."一二三四五六日"];
+    if (!period) {
+      const ticks = Array.from(
+        { length: 9 },
+        (_, i) =>
+          '<div class=tick style="left:' +
+          i * 12.5 +
+          '%"><small>' +
+          pad(i * 3) +
+          "</small></div>",
+      ).join("");
+      $("visual").innerHTML =
+        "专注时段<div class=axis>" +
+        ticks +
+        spans
+          .map(
+            ({ lo, hi, r, estimated }) =>
+              '<button class="segment ' +
+              (estimated ? "estimated" : "") +
+              '" style="--color:' +
+              palette.get(cat(r)) +
+              ";left:" +
+              ((lo - from) / (to - from)) * 100 +
+              "%;width:" +
+              ((hi - lo) / (to - from)) * 100 +
+              '%" title="' +
+              esc(r.title) +
+              " · " +
+              hm(new Date(lo)) +
+              " – " +
+              hm(new Date(hi)) +
+              '" onclick="locate(' +
+              r.start +
+              ')"></button>',
+          )
+          .join("") +
+        "</div>";
+      $("filter").replaceChildren(
+        new Option("全部分类", ""),
+        ...[...new Set(subset.map(cat))].map((n) => new Option(n, n)),
+      );
+      $("filter").value = selected;
+      list();
+    } else {
+      $("rows").replaceChildren();
+      if (period === 1) {
+        const max = Math.max(1, ...bins);
+        $("visual").innerHTML =
+          "每日投入<div class=week>" +
+          bins
+            .map(
+              (s, i) =>
+                "<button " +
+                (days[i] > now ? "disabled" : "") +
+                ' title="' +
+                md(days[i]) +
+                " · " +
+                dur(s) +
+                '" onclick="openDay(' +
+                i +
+                ')"><small>' +
+                (s ? dur(s) : "") +
+                '</small><i style="height:' +
+                Math.max(2, (145 * s) / max) +
+                'px"></i>' +
+                weekday[i] +
+                "</button>",
+            )
+            .join("") +
+          "</div>";
+      } else {
+        heatmap(from, to, now);
+      }
+    }
+  }
+  function locate(start) {
+    limit = subset.length;
+    selected = "";
+    $("filter").value = "";
+    $("query").value = "";
+    list();
+    const row = $("r" + start);
+    row.scrollIntoView({ block: "nearest" });
+    row.classList.add("highlight");
+    setTimeout(() => row.classList.remove("highlight"), 1200);
+  }
+  function list() {
+    const q = $("query").value.trim().toLowerCase();
+    const found = subset.filter(
+      (r) =>
+        (!selected || cat(r) === selected) &&
+        (r.title + " " + r.out).toLowerCase().includes(q),
+    );
+    $("rows").innerHTML =
+      found
+        .slice(0, limit)
+        .map((r) => {
+          const t = new Date(r.end);
+          return (
+            '<article class=row id="r' +
+            r.start +
+            '"><small>' +
+            hm(new Date(r.start)) +
+            " – " +
+            hm(t) +
+            "</small><div>" +
+            esc(r.title) +
+            "<p>" +
+            esc(r.out) +
+            "</p><small>" +
+            esc(cat(r)) +
+            " · " +
+            modes[r.mode] +
+            "</small></div><strong>" +
+            dur(r.failed ? r.workSec + r.restSec : r.seconds) +
+            '</strong><button title="点击改为' +
+            (r.failed ? "成功" : "未成功") +
+            '" class="state ' +
+            (r.failed ? "failed" : "") +
+            '" onclick="statusChange(' +
+            r.start +
+            ')">' +
+            (r.failed ? "未成功" : "已成功") +
+            "</button></article>"
+          );
+        })
+        .join("") ||
+      "<div class=empty>" +
+        (subset.length ? "没有匹配的记录" : "当天还没有记录。") +
+        "</div>";
+    if (found.length > limit)
+      $("rows").insertAdjacentHTML(
+        "beforeend",
+        '<button onclick="limit+=40;list()">显示更多</button>',
+      );
+  }
+  $("filter").onchange = (e) => {
+    selected = e.target.value;
+    limit = 40;
+    list();
+  };
+  $("query").oninput = () => {
+    limit = 40;
+    list();
+  };
+  if (window.opener) {
+    const ch = new MessageChannel();
+    port = ch.port1;
+    port.onmessage = (e) => receive(e.data);
+    opener.postMessage("still-ready", "*", [ch.port2]);
+  }
+</script>

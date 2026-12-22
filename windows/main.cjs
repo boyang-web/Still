@@ -1,0 +1,236 @@
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  ipcMain,
+  screen,
+  dialog,
+} = require("electron");
+const path = require("node:path"),
+  fs = require("node:fs"),
+  os = require("node:os");
+const smoke = process.argv.includes("--smoke-test");
+const quiet = process.argv.includes("--still-login");
+if (smoke)
+  app.setPath(
+    "userData",
+    fs.mkdtempSync(path.join(os.tmpdir(), "still-check-")),
+  );
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+  return;
+}
+app.setAppUserModelId("com.boyangweb.still");
+const icon = path.join(__dirname, "../assets/Still.ico");
+const webPreferences = {
+  sandbox: true,
+  contextIsolation: true,
+  nodeIntegration: false,
+  backgroundThrottling: false,
+  preload: path.join(__dirname, "preload.cjs"),
+  additionalArguments: quiet ? ["--still-login"] : [],
+};
+let panel,
+  stats,
+  tray,
+  quitting = false,
+  started = false,
+  center,
+  dx = 0,
+  anchor,
+  edgeTimer;
+const position = path.join(app.getPath("userData"), "position.json");
+function create(options) {
+  const win = new BrowserWindow({
+    icon,
+    webPreferences,
+    show: false,
+    autoHideMenuBar: true,
+    ...options,
+  });
+  win.setMenu(null);
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (event) => event.preventDefault());
+  return win;
+}
+function call(win, script) {
+  return win.webContents.executeJavaScript(script);
+}
+async function refresh() {
+  if (!stats || stats.webContents.isLoading()) return;
+  const data = await call(panel, "JSON.stringify({logs:db.logs,font:db.font})");
+  if (stats) await call(stats, "receive(" + data + ")");
+}
+async function journal() {
+  if (!stats) {
+    stats = create({
+      width: 940,
+      height: 790,
+      minWidth: 580,
+      minHeight: 450,
+      title: "Still. 统计与记录",
+    });
+    stats.on("closed", () => {
+      stats = null;
+    });
+    await stats.loadFile(path.join(__dirname, "../ui/stats.html"));
+  }
+  if (stats) {
+    await refresh();
+    stats?.show();
+  }
+}
+function show(script = "reveal()") {
+  panel.show();
+  call(panel, script);
+}
+function layout(w, h) {
+  const f = screen.getDisplayNearestPoint({ x: center, y: 0 }).workArea;
+  const x = Math.max(
+    f.x,
+    Math.min(f.x + f.width - w, Math.round(center - w / 2)),
+  );
+  panel.setBounds({ x, y: f.y, width: w, height: h });
+  if (h <= 30 && !edgeTimer) {
+    anchor = screen.getCursorScreenPoint();
+    edgeTimer = setInterval(() => {
+      if (!panel.isVisible()) return;
+      const p = screen.getCursorScreenPoint(),
+        b = panel.getBounds();
+      if (
+        p.x < b.x ||
+        p.x >= b.x + b.width ||
+        p.y < b.y ||
+        p.y >= b.y + b.height
+      ) {
+        anchor = null;
+        return;
+      }
+      if (!anchor || anchor.x !== p.x || anchor.y !== p.y)
+        call(panel, "reveal()");
+    }, 50);
+  } else if (h > 30 && edgeTimer) {
+    clearInterval(edgeTimer);
+    edgeTimer = null;
+  }
+}
+function login(value) {
+  let enabled = false,
+    note = "";
+  try {
+    const args = ["--still-login"];
+    if (value !== undefined)
+      app.setLoginItemSettings({ openAtLogin: Boolean(value), args });
+    enabled = app.getLoginItemSettings({ args }).openAtLogin;
+    if (value !== undefined && enabled !== Boolean(value))
+      note = "请检查 Windows 启动应用设置。";
+  } catch {
+    note = "无法读取或更改启动项，请检查 Windows 设置。";
+  }
+  call(panel, "loginState(" + enabled + "," + JSON.stringify(note) + ")");
+}
+ipcMain.on("panel", (event, args) => {
+  if (
+    event.sender !== panel.webContents ||
+    !Array.isArray(args) ||
+    !args.every(Number.isFinite)
+  )
+    return;
+  const [w, h, pin, focus] = args;
+  if (w === -7) return login(h);
+  if (w === -4) return void journal();
+  if (w === -5) return void refresh();
+  if (w === -1) return panel.hide();
+  if (w === -2) {
+    const b = panel.getBounds();
+    dx = screen.getCursorScreenPoint().x - b.x - b.width / 2;
+  }
+  if (w === -3) {
+    center = Math.round(screen.getCursorScreenPoint().x - dx);
+    const b = panel.getBounds();
+    layout(b.width, b.height);
+    fs.writeFile(position, JSON.stringify({ center }), () => {});
+  }
+  if (w <= 0 || !h) return;
+  layout(w, h);
+  panel.setAlwaysOnTop(Boolean(pin));
+  if (!started) {
+    started = true;
+    if (quiet) panel.showInactive();
+    else panel.show();
+  } else if (focus && !panel.isVisible()) panel.show();
+});
+ipcMain.on("status", async (event, data) => {
+  if (
+    event.sender !== stats?.webContents ||
+    !Number.isFinite(data.start) ||
+    typeof data.failed !== "boolean"
+  )
+    return;
+  await call(panel, "setFailed(" + data.start + "," + data.failed + ")");
+  await refresh();
+});
+async function check() {
+  const first = await call(
+    panel,
+    `(()=>{db.title='测试';start();pause();pause();finish();a.out='一行';commit();settings();return db.logs.length===1&&document.body.innerText.includes('eeen正在专注')})()`,
+  );
+  await journal();
+  const second = await call(
+    stats,
+    `(()=>{period=2;reset();document.querySelector('.today').click();return subset.length===1})()`,
+  );
+  if (!first || !second || !panel.isVisible()) throw Error("Smoke test failed");
+  app.exit(0);
+}
+app.on("second-instance", () => {
+  if (panel) show();
+});
+app.on("before-quit", () => {
+  quitting = true;
+});
+app
+  .whenReady()
+  .then(async () => {
+    const area = screen.getPrimaryDisplay().workArea;
+    center = area.x + area.width - 240;
+    try {
+      const v = JSON.parse(fs.readFileSync(position, "utf8"));
+      if (Number.isInteger(v.center)) center = v.center;
+    } catch {}
+    panel = create({
+      width: 354,
+      height: 360,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+    });
+    panel.on("close", (e) => {
+      if (!quitting) {
+        e.preventDefault();
+        panel.hide();
+      }
+    });
+    tray = new Tray(icon);
+    tray.setToolTip("Still.");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "显示书签", click: () => show() },
+        { label: "统计与记录", click: () => journal() },
+        { label: "偏好设置", click: () => show("settings()") },
+        { type: "separator" },
+        { label: "退出 Still.", click: () => app.quit() },
+      ]),
+    );
+    tray.on("click", () => show());
+    await panel.loadFile(path.join(__dirname, "../ui/demo.html"));
+    if (smoke) await check();
+  })
+  .catch((e) => {
+    if (!smoke) dialog.showErrorBox("Still.", e.message);
+    console.error(e);
+    app.exit(1);
+  });

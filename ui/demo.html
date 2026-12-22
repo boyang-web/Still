@@ -1,0 +1,973 @@
+<!doctype html><meta charset="utf-8" /><title>Still.</title>
+<style>
+  @font-face {
+    font-family: bodonimoda;
+    src: url(fonts/bodonimoda.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: comfortaa;
+    src: url(fonts/comfortaa.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: fraunces;
+    src: url(fonts/fraunces.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: mashanzheng;
+    src: url(fonts/mashanzheng.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: monoton;
+    src: url(fonts/monoton.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: notosanssc;
+    src: url(fonts/notosanssc.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: silkscreen;
+    src: url(fonts/silkscreen.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: spacegrotesk;
+    src: url(fonts/spacegrotesk.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: zcoolkuaile;
+    src: url(fonts/zcoolkuaile.ttf);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: zcoolxiaowei;
+    src: url(fonts/zcoolxiaowei.ttf);
+    font-weight: 100 900;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    color: #632821;
+    font:
+      16px var(--cn),
+      serif;
+    --red: #b04531;
+    --line: #6328212a;
+    background: #ead4c7;
+  }
+  body.native {
+    background: transparent;
+  }
+  main {
+    margin: 0 auto;
+    width: 354px;
+    background: #fff4e6;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 22px), 0 100%);
+    padding: 18px 26px 52px;
+    position: relative;
+  }
+  header,
+  .line,
+  nav,
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand,
+  .watch .handle {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .brand {
+    font: var(--bold) var(--size) var(--logo);
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
+    letter-spacing: -1px;
+  }
+  i {
+    display: inline-block;
+    width: 23px;
+    height: 23px;
+    background: var(--red);
+    mask: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSJjdXJyZW50Q29sb3IiPjxwYXRoIGQ9Ik0yMTEuODQsMTM0LjgxbC01OS43OSw2MC40NywwLDBhMTUuNzUsMTUuNzUsMCwwLDEtMTEuMiw0LjY4SDc1LjMyTDQ1LjY2LDIyOS42NmE4LDgsMCwwLDEtMTEuMzItMTEuMzJsMjIuNTktMjIuNThoMEwxMjQuNywxMjhIMjA5QTQsNCwwLDAsMSwyMTEuODQsMTM0LjgxWk0yMTYuNywzMC41N2E2NCw2NCwwLDAsMC04NS45LDQuMTRsLTkuNiw5LjQ4QTQsNCwwLDAsMCwxMjAsNDd2NjNsNTUtNTVhOCw4LDAsMCwxLDExLjMxLDExLjMxTDE0MC43MSwxMTJoODguMzhhNCw0LDAsMCwwLDMuNTYtMi4xNkE2NC4wOCw2NC4wOCwwLDAsMCwyMTYuNywzMC41N1pNNjIuODMsMTY3LjIzLDEwNCwxMjYuMDZWNzAuNzZhNCw0LDAsMCwwLTYuODEtMi44NEw2MC42OSwxMDRBMTUuOSwxNS45LDAsMCwwLDU2LDExNS4zMVYxNjQuNEE0LDQsMCwwLDAsNjIuODMsMTY3LjIzWiIvPjwvc3ZnPg==)
+      center/contain no-repeat;
+    -webkit-mask: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSJjdXJyZW50Q29sb3IiPjxwYXRoIGQ9Ik0yMTEuODQsMTM0LjgxbC01OS43OSw2MC40NywwLDBhMTUuNzUsMTUuNzUsMCwwLDEtMTEuMiw0LjY4SDc1LjMyTDQ1LjY2LDIyOS42NmE4LDgsMCwwLDEtMTEuMzItMTEuMzJsMjIuNTktMjIuNThoMEwxMjQuNywxMjhIMjA5QTQsNCwwLDAsMSwyMTEuODQsMTM0LjgxWk0yMTYuNywzMC41N2E2NCw2NCwwLDAsMC04NS45LDQuMTRsLTkuNiw5LjQ4QTQsNCwwLDAsMCwxMjAsNDd2NjNsNTUtNTVhOCw4LDAsMCwxLDExLjMxLDExLjMxTDE0MC43MSwxMTJoODguMzhhNCw0LDAsMCwwLDMuNTYtMi4xNkE2NC4wOCw2NC4wOCwwLDAsMCwyMTYuNywzMC41N1pNNjIuODMsMTY3LjIzLDEwNCwxMjYuMDZWNzAuNzZhNCw0LDAsMCwwLTYuODEtMi44NEw2MC42OSwxMDRBMTUuOSwxNS45LDAsMCwwLDU2LDExNS4zMVYxNjQuNEE0LDQsMCwwLDAsNjIuODMsMTY3LjIzWiIvPjwvc3ZnPg==)
+      center/contain no-repeat;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 7px 0;
+    min-width: 0;
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--red);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  small,
+  header button,
+  label {
+    font-size: 14px;
+  }
+  input,
+  textarea {
+    border-bottom: 1px solid var(--line);
+    width: 100%;
+    outline: none;
+    resize: none;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--red);
+  }
+  input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--red);
+  }
+  input[type="number"] {
+    width: 52px;
+    text-align: center;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #997469;
+  }
+  .title {
+    font-size: 23px;
+    margin: 14px 0 22px;
+  }
+  .cat {
+    width: 144px;
+    font-size: 15px;
+  }
+  nav {
+    border-bottom: 1px solid var(--line);
+    margin: 8px 0 16px;
+  }
+  nav button {
+    opacity: 0.68;
+    padding: 9px 5px;
+  }
+  nav .on {
+    opacity: 1;
+    border-bottom: 2px solid var(--red);
+  }
+  .go {
+    background: var(--red);
+    color: #fff7ee;
+    padding: 9px 21px;
+  }
+  .go:hover {
+    color: white;
+    background: #8f3424;
+    text-decoration: none;
+  }
+  .end {
+    margin-top: 21px;
+  }
+  .watch {
+    width: 156px;
+    padding: 0 0 43px;
+    text-align: center;
+  }
+  .handle {
+    padding: 18px 0 7px;
+  }
+  .clock {
+    margin: auto;
+    width: 118px;
+    height: 118px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    font: 480 29px var(--digits);
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .clock small {
+    position: absolute;
+    top: 74px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .subject {
+    margin: 10px auto 0;
+    width: 136px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 17px;
+  }
+  .control {
+    display: flex;
+    justify-content: space-evenly;
+    visibility: hidden;
+    height: 29px;
+  }
+  .watch:hover .control,
+  .watch:focus-within .control,
+  .paused .control {
+    visibility: visible;
+  }
+  .control button {
+    font-size: 14px;
+  }
+  .watch {
+    padding-bottom: 30px;
+  }
+  .num {
+    font: 26px var(--digits);
+  }
+  .center {
+    text-align: center;
+  }
+  h3 {
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    margin: 22px 0 8px;
+  }
+  .rows {
+    max-height: 255px;
+    overflow: auto;
+  }
+  .row {
+    padding: 13px 0;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .row small {
+    flex: none;
+  }
+  .row p {
+    font:
+      15px/1.5 var(--cn),
+      sans-serif;
+    white-space: pre-wrap;
+    margin: 6px 0;
+    color: #86594a;
+  }
+  .mute {
+    color: #956859;
+    font-size: 14px;
+  }
+  textarea {
+    line-height: 1.5;
+    margin-top: 14px;
+  }
+  .pulse {
+    animation: p 2s ease;
+  }
+  @keyframes p {
+    50% {
+      background: #ffdfbf;
+      color: #b04531;
+    }
+  }
+  .pulse i {
+    animation: lift 2s ease;
+  }
+  @keyframes lift {
+    50% {
+      transform: translateY(4px) scale(1.22);
+    }
+  }
+  details {
+    margin-top: 14px;
+  }
+  summary {
+    cursor: pointer;
+  }
+  #err {
+    color: #a21;
+    text-align: center;
+  }
+  form {
+    margin: 0;
+  }
+
+  .watch,
+  .example {
+    opacity: var(--opacity);
+    transition: opacity 0.15s;
+  }
+  .watch:hover,
+  .watch:focus-within {
+    opacity: 1;
+  }
+  .options {
+    max-height: var(--limit, 650px);
+    overflow-y: auto;
+    padding-bottom: 42px;
+  }
+  .options label,
+  .options .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    font-size: 15px;
+  }
+  .options select {
+    font:
+      14px -apple-system,
+      sans-serif;
+    text-align: right;
+    max-width: 195px;
+  }
+  .options input[type="range"] {
+    width: 160px;
+    accent-color: var(--red);
+    border: 0;
+  }
+  .preview {
+    background: #835c50;
+    margin: 12px -26px;
+    padding: 0 0 12px;
+  }
+  .example {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: #fff4e6;
+    padding: 12px 0 26px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+    width: 160px;
+    margin: auto;
+  }
+  .example .num {
+    font-size: 22px;
+  }
+  .options .group {
+    border-top: 1px solid var(--line);
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .brand {
+    white-space: nowrap;
+  }
+  .clock span {
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .saved-flash {
+    animation: p 0.65s ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .saved-flash {
+      animation: none;
+    }
+  }
+  .failed {
+    padding: 8px 13px;
+    border: 1px solid #b0453166;
+  }
+  .failed:hover {
+    background: #fae7d7;
+    text-decoration: none;
+  }
+  .failed[aria-pressed="true"] {
+    background: #efd0bb;
+    border-color: var(--red);
+    color: #632821;
+  }
+
+  main,
+  .example {
+    background-color: #fff4e4;
+    background-image:
+      url(paper.svg),
+      linear-gradient(
+        90deg,
+        #ac5d261b,
+        transparent 4%,
+        #ffffff30 46%,
+        transparent 94%,
+        #a54a1b1b
+      );
+    box-shadow:
+      inset 0 3px #b24d36,
+      inset 0 5px #f5c8a8;
+  }
+  main:before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0 6px;
+    border-inline: 1px solid #ae714033;
+  }
+  main:not(.edge):after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #b6794b55;
+    clip-path: polygon(
+      0 calc(100% - 7px),
+      50% calc(100% - 29px),
+      100% calc(100% - 7px),
+      100% calc(100% - 6px),
+      50% calc(100% - 28px),
+      0 calc(100% - 6px)
+    );
+  }
+  .clock {
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #fff6e736 57%,
+      #b57e431a 67%,
+      transparent 68%
+    );
+    text-shadow: 0 1px #fff;
+  }
+  .brand,
+  i,
+  .subject {
+    filter: drop-shadow(0 1px 0 #fff9);
+  }
+  .edge {
+    width: 100px;
+    height: 18px;
+    padding: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  .edge button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+  .edge i {
+    width: 27px;
+    height: 2px;
+    background: #a55036;
+    mask: none;
+    -webkit-mask: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .unfold {
+      animation: unfold 460ms cubic-bezier(0.38, 0.08, 0.26, 1) both;
+    }
+    .unfold > header,
+    .unfold > form {
+      animation: contentsIn 265ms 150ms ease-out both;
+    }
+  }
+  @keyframes unfold {
+    0% {
+      clip-path: polygon(
+        calc(50% - 50px) 0,
+        calc(50% + 50px) 0,
+        calc(50% + 50px) 18px,
+        50% 13px,
+        calc(50% - 50px) 18px
+      );
+    }
+    38% {
+      clip-path: polygon(31% 0, 69% 0, 69% 54%, 50% calc(54% - 11px), 31% 54%);
+    }
+    100% {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 22px), 0 100%);
+    }
+  }
+  @keyframes contentsIn {
+    from {
+      opacity: 0;
+      transform: translateY(-19px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+<main></main>
+<div id="err"></div>
+<script src="timer.js"></script>
+<script>
+  const host = window.stillHost || window.webkit?.messageHandlers?.still,
+    send = (...a) => host?.postMessage(a),
+    m = document.querySelector("main"),
+    $ = (s) => document.querySelector(s);
+  if (host) document.body.className = "native";
+  let db = JSON.parse(localStorage.getItem("still1") || "null") || {
+    mode: 0,
+    work: 25,
+    rest: 5,
+    target: 30,
+    pin: true,
+    interval: 10,
+    logs: [],
+    cat: "",
+    title: "",
+  };
+  let a = db.active,
+    screenId = "",
+    back = "",
+    last = 0,
+    drag = false;
+  const esc = (s) =>
+    String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll('"', "&quot;");
+  function save() {
+    db.active = a;
+    localStorage.setItem("still1", JSON.stringify(db));
+  }
+  function fit(show = 0) {
+    send(m.offsetWidth, m.offsetHeight, +db.pin, show);
+  }
+  new ResizeObserver(() => fit()).observe(m);
+  const modes = ["正计时", "倒计时", "番茄钟"];
+  const header = `<header class=handle><div class=brand><i></i>Still.</div><div><button onclick="journal()">统计</button>　<button onclick="settings()">设置</button>　<button title="收起" onclick="hide()">−</button></div></header>`;
+  let idle,
+    composing = false;
+  function arm() {
+    clearTimeout(idle);
+    if (screenId !== "home" || a || drag || composing) return;
+    idle = setTimeout(() => {
+      idle = 0;
+      if (screenId !== "home" || a || drag || composing) return;
+      if (
+        document.hasFocus() &&
+        document.activeElement?.matches("input") &&
+        (db.title || document.activeElement.matches(".cat,input[type=number]"))
+      )
+        return;
+      tuck();
+    }, 3000);
+  }
+  function folded() {
+    if (a) return;
+    page(
+      "edge",
+      '<button aria-label="展开 Still." title="展开 Still." onclick="reveal()"><i></i></button>',
+      "edge",
+    );
+  }
+  let folding;
+  function tuck() {
+    if (a || screenId !== "home" || folding) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return folded();
+    clearTimeout(idle);
+
+    const keyframes = [
+      {
+        clipPath:
+          "polygon(calc(50% - 50px) 0,calc(50% + 50px) 0,calc(50% + 50px) 18px,50% 13px,calc(50% - 50px) 18px)",
+      },
+      {
+        clipPath: "polygon(31% 0,69% 0,69% 54%,50% calc(54% - 11px),31% 54%)",
+        offset: 0.38,
+      },
+      {
+        clipPath:
+          "polygon(0% 0,100% 0,100% 100%,50% calc(100% - 22px),0% 100%)",
+      },
+    ];
+    const current = m.getAnimations().find((x) => x.animationName === "unfold");
+    const pos = current ? current.currentTime : 460;
+    m.classList.remove("unfold");
+    folding = m.animate(keyframes, {
+      duration: 460,
+      easing: "cubic-bezier(.38,.08,.26,1)",
+      fill: "both",
+    });
+    folding.currentTime = pos;
+    folding.reverse();
+    for (const child of m.children)
+      child.animate(
+        [
+          { opacity: 0, transform: "translateY(-19px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 220, direction: "reverse", fill: "both" },
+      );
+    folding.onfinish = () => {
+      if (folding.playbackRate < 0) folded();
+      else cancelFold();
+    };
+  }
+  function cancelFold() {
+    if (!folding) return;
+    folding.onfinish = null;
+    folding.cancel();
+    folding = null;
+    for (const child of m.children)
+      child.getAnimations().forEach((x) => x.cancel());
+    send(-6);
+  }
+  function reveal() {
+    if (folding && folding.playbackRate < 0) {
+      folding.reverse();
+      for (const child of m.children)
+        child.getAnimations().forEach((x) => x.reverse());
+      arm();
+      return;
+    }
+    if (screenId !== "edge") return;
+    home();
+    m.classList.add("unfold");
+  }
+  m.addEventListener("animationend", (event) => {
+    if (event.animationName === "unfold") {
+      m.classList.remove("unfold");
+      send(-6);
+    }
+  });
+  if (!host) m.addEventListener("pointerenter", reveal);
+  for (const ev of ["pointermove", "keydown", "pointerdown"])
+    m.addEventListener(ev, () => {
+      if (folding) reveal();
+    });
+  for (const event of [
+    "pointermove",
+    "keydown",
+    "input",
+    "pointerup",
+    "focusin",
+  ])
+    m.addEventListener(event, arm);
+  m.oncompositionstart = () => {
+    composing = true;
+    clearTimeout(idle);
+  };
+  m.oncompositionend = () => {
+    composing = false;
+    arm();
+  };
+  window.addEventListener("blur", arm);
+  m.addEventListener("pointerleave", () => {
+    if (screenId === "home" && !idle) arm();
+  });
+  function page(id, html, cls = "") {
+    endDrag();
+    cancelFold();
+    screenId = id;
+    m.className = cls;
+    m.innerHTML = html;
+    fit(id === "edge" ? 0 : 1);
+    arm();
+  }
+  function hide() {
+    if (!a) tuck();
+    else if (host) send(-1);
+  }
+  function home() {
+    if (a) return a.done ? review() : watch();
+    page(
+      "home",
+      header +
+        `<form><input class=cat list=cats maxlength=24 placeholder="＋ 分类（可选）" value="${esc(db.cat)}" oninput="db.cat=this.value;save()"><datalist id=cats>${[...new Set(db.logs.map((r) => r.cat).filter(Boolean))].map((c) => '<option value="' + esc(c) + '">').join("")}</datalist><input class=title required maxlength=80 placeholder="接下来，专注于什么？" value="${esc(db.title)}" oninput="db.title=this.value;save()"><nav>${modes.map((v, i) => `<button type=button class="${i === db.mode ? "on" : ""}" onclick="db.mode=${i};save();home()">${v}</button>`).join("")}</nav><div class=line><small>${db.mode === 0 ? "跟随自己的节奏" : db.mode === 1 ? "目标" + mins("target") + "分钟" : "专注" + mins("work") + " / 休息" + mins("rest") + " 分"}</small><button class=go>开始 ↵</button></div></form>`,
+    );
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      start();
+    };
+    $(".title").focus();
+  }
+  function mins(k) {
+    return `<input type=number required min=1 max=999 value="${db[k]}" onchange="if(this.validity.valid){db['${k}']=+this.value;save()}">`;
+  }
+  function start() {
+    if (!db.title.trim()) return $(".title").focus();
+    let now = Date.now();
+    a = {
+      title: db.title.trim(),
+      cat: db.cat.trim(),
+      mode: db.mode,
+      segments: [],
+      start: now,
+      since: now,
+      ms: 0,
+      work: db.work * 60,
+      rest: db.rest * 60,
+      target: db.target * 60,
+      out: "",
+      failed: false,
+    };
+    db.title = "";
+    last = 0;
+    save();
+    watch();
+  }
+  function elapsed() {
+    return Math.floor(
+      (a.ms + (a.since ? Math.max(0, Date.now() - a.since) : 0)) / 1000,
+    );
+  }
+  const pad = (n) => String(n).padStart(2, "0"),
+    fmt = (s) =>
+      (s >= 3600 ? Math.floor(s / 3600) + ":" : "") +
+      pad(Math.floor(s / 60) % 60) +
+      ":" +
+      pad(s % 60);
+  function pause() {
+    if (a.since) closeSegment(a, Date.now());
+    else a.since = Date.now();
+    save();
+    watch();
+  }
+  function finish() {
+    a.finished = Date.now();
+    closeSegment(a, a.finished);
+    a.done = true;
+    save();
+    review();
+  }
+  function setFailed(start, failed) {
+    const record = db.logs.find((r) => r.start === start);
+    if (record) {
+      record.failed = failed;
+      save();
+    }
+  }
+  function watch() {
+    page(
+      "watch",
+      `<div class=handle title="沿屏幕上沿拖动"><i></i></div><div class=clock><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" stroke="currentColor" opacity=".28" fill="none"/>${Array.from({ length: 60 }, (_, i) => `<path transform="rotate(${6 * i} 55 55)" d="M55 5v${i % 5 ? 2 : 6}" stroke="currentColor" opacity="${i % 5 ? 0.45 : 0.9}"/>`).join("")}<circle id=hand cx=55 cy=5 r=3.8 fill="#b04531"/></svg><span></span><small></small></div><div class=subject title="${esc(a.title)}">${esc(a.title)}</div><div class=control><button onclick="pause()">${a.since ? "暂停" : "继续"}</button><button onclick="finish()">结束</button></div>`,
+      "watch" + (a.since ? "" : " paused"),
+    );
+    last = elapsed();
+    tick();
+  }
+  function pulse() {
+    m.classList.remove("pulse");
+    void m.offsetHeight;
+    m.classList.add("pulse");
+  }
+  function tick() {
+    if (screenId !== "watch") return;
+    let s = elapsed(),
+      [v, label, work] = phase(s, a),
+      prior = phase(last, a);
+    $(".clock span").textContent = fmt(v);
+    sizeTime(v);
+    $(".clock small").textContent = a.since ? label : "已暂停";
+    $("#hand").setAttribute("transform", "rotate(" + (v % 60) * 6 + " 55 55)");
+    if (
+      label !== prior[1] ||
+      (db.interval &&
+        Math.floor(work / (60 * db.interval)) >
+          Math.floor(prior[2] / (60 * db.interval)))
+    )
+      pulse();
+    last = s;
+  }
+  setInterval(tick, 250);
+  function toggleFailed(button) {
+    a.failed = !a.failed;
+    button.setAttribute("aria-pressed", String(a.failed));
+    button.textContent = a.failed ? "已标记为未成功" : "标记为未成功";
+    save();
+  }
+  function review() {
+    let s = elapsed(),
+      work = phase(s, a)[2];
+    page(
+      "review",
+      `<header class=handle><button onclick="a.done=false;pause()">‹ 继续专注</button><span class=num>${fmt(s)}</span></header><h3>${esc(a.title)}</h3><small>${esc(a.cat)}　${modes[a.mode]}${a.mode === 2 ? " · 含休息 " + fmt(s - work) : ""}</small><textarea rows=3 placeholder="这段时间，你完成了什么？" oninput="a.out=this.value;save()">${esc(a.out)}</textarea><div class="line end"><button type="button" class="failed" aria-label="标记为未成功" aria-pressed="${a.failed}" onclick="toggleFailed(this)">${a.failed ? "已标记为未成功" : "标记为未成功"}</button><button type="button" class=go onclick="commit()">保存</button></div>`,
+    );
+    $("textarea").focus();
+  }
+  function commit() {
+    let s = elapsed(),
+      workSec = phase(s, a)[2],
+      r = {
+        ...a,
+        workSec,
+        restSec: s - workSec,
+        end: a.finished || Date.now(),
+      };
+    db.logs.unshift(r);
+    a = null;
+    save();
+    home();
+    m.classList.add("saved-flash");
+    send(-5);
+  }
+  function journal() {
+    if (host) send(-4);
+    else statsTab = window.open("stats.html", "StillStats");
+  }
+  window.addEventListener("message", (e) => {
+    if (
+      !host &&
+      e.data === "still-ready" &&
+      e.source === statsTab &&
+      e.ports[0]
+    ) {
+      const channel = e.ports[0];
+      channel.onmessage = ({ data }) => {
+        setFailed(data.start, data.failed);
+        channel.postMessage({ logs: db.logs, font: db.font });
+      };
+      channel.postMessage({ logs: db.logs, font: db.font });
+    }
+  });
+  let statsTab;
+  const latin = [
+    "Fraunces",
+    "Space Grotesk",
+    "Silkscreen",
+    "Bodoni Moda",
+    "Monoton",
+    "Comfortaa",
+  ];
+  const chinese = ["站酷小薇", "Noto Sans SC", "站酷快乐", "马善政"];
+  const faces = ["zcoolxiaowei", "notosanssc", "zcoolkuaile", "mashanzheng"];
+  db.font ??= [0, 0, 0];
+  db.opacity ??= 100;
+  const family = (i) => latin[i].toLowerCase().replaceAll(" ", "");
+  function styleUI() {
+    const [l, d, c] = db.font;
+    const vars = {
+      logo: family(l),
+      digits: family(d),
+      cn: faces[c],
+      opacity: db.opacity / 100,
+      bold: [780, 700, 400, 550, 400, 600][l],
+      size: [31, 31, 24, 31, 24, 27][l] + "px",
+      limit: Math.max(350, screen.availHeight - 10) + "px",
+    };
+    for (const [k, v] of Object.entries(vars))
+      document.body.style.setProperty("--" + k, v);
+  }
+  function sizeTime(v) {
+    const span = $(".clock span");
+    const max = [29, 29, 22, 28, 21, 25][db.font[1]];
+    span.style.fontSize = (v >= 3600 ? max * 0.67 : max) + "px";
+    const width = span.getBoundingClientRect().width;
+    if (width > 95)
+      span.style.fontSize =
+        (parseFloat(span.style.fontSize) * 94) / width + "px";
+  }
+  function pick(label, list, i, fn) {
+    return (
+      "<label>" +
+      label +
+      '<select onchange="' +
+      fn +
+      '">' +
+      list
+        .map(
+          (name, k) =>
+            '<option value="' +
+            k +
+            '" ' +
+            (i === k ? "selected" : "") +
+            ">" +
+            name +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>"
+    );
+  }
+  function choose(k, i) {
+    db.font[k] = i;
+    save();
+    styleUI();
+    settings();
+    send(-5);
+  }
+  function opacityChange(n) {
+    db.opacity = +n;
+    styleUI();
+    $("output").textContent = n + "%";
+    save();
+  }
+  function loginState(enabled, message = "") {
+    const checkbox = $("#login");
+    if (checkbox) {
+      checkbox.disabled = false;
+      checkbox.checked = enabled;
+      $("#loginNote").textContent = message;
+    }
+  }
+  function settings() {
+    page(
+      "settings",
+      `<header class=handle><button onclick="home()">‹ 返回</button>偏好设置</header>
+ <div class=preview><div class=example><div class=brand><i></i>Still.</div><div class=num>32:16</div>eeen正在专注</div></div>
+ ${["字标", "计时数字", "中文"].map((v, k) => pick(v, k === 2 ? chinese : latin, db.font[k], "choose(" + k + ",+this.value)")).join("")}
+ <div class=group><label>登录时自动启动<input id=login type=checkbox disabled onchange="this.disabled=true;send(-7,+this.checked)"></label><small id=loginNote class=mute></small><label>窗口置顶<input type=checkbox ${db.pin ? "checked" : ""} onchange="db.pin=this.checked;save();fit()"></label>
+ <label>不透明度<input type=range min=20 max=100 step=1 value="${db.opacity}" oninput="opacityChange(this.value)"><output>${db.opacity}%</output></label>
+ <small class=mute>仅专注书签生效，鼠标移入时恢复清晰。</small></div>
+ <div class="line group">呼吸提醒<select onchange="db.interval=+this.value;save()">${[0, 1, 5, 10, 15, 30].map((n) => `<option value=${n} ${n === db.interval ? "selected" : ""}>${n ? n + " 分钟" : "关闭"}</option>`).join("")}</select><button onclick="pulse()">预览</button></div>`,
+      "options",
+    );
+    send(-7);
+  }
+  styleUI();
+  // Never capture a click on the entire bookmark. Only the brand is draggable.
+  function endDrag() {
+    if (!drag) return;
+    drag = false;
+    arm();
+  }
+  m.onpointerdown = (e) => {
+    endDrag();
+    if (
+      e.button !== 0 ||
+      !e.isPrimary ||
+      !e.target.closest(".brand,.watch .handle")
+    )
+      return;
+    e.preventDefault();
+    drag = { id: e.pointerId, start: e.screenX };
+    send(-2);
+  };
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (e.buttons !== 1 || e.pointerId !== drag.id) return endDrag();
+    if (Math.abs(e.screenX - drag.start) >= 4 || drag.moving) {
+      drag.moving = true;
+      send(-3);
+    }
+  });
+  for (const name of [
+    "pointerup",
+    "pointercancel",
+    "blur",
+    "lostpointercapture",
+  ])
+    window.addEventListener(name, endDrag, true);
+  window.addEventListener("focus", () => {
+    if (screenId === "settings") send(-7);
+  });
+  if ((window.stillHost?.quiet || window.quietLaunch) && !a) folded();
+  else home();
+</script>
