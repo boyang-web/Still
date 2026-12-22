@@ -11,6 +11,14 @@ const path = require("node:path"),
   fs = require("node:fs"),
   os = require("node:os");
 const smoke = process.argv.includes("--smoke-test");
+function trace(message) {
+  if (smoke)
+    fs.appendFileSync(
+      path.join(os.tmpdir(), "still-test.log"),
+      String(message) + "\n",
+    );
+}
+trace("launch");
 const quiet = process.argv.includes("--still-login");
 if (smoke)
   app.setPath(
@@ -37,7 +45,6 @@ let panel,
   quitting = false,
   started = false,
   center,
-  dx = 0,
   anchor,
   edgeTimer;
 const position = path.join(app.getPath("userData"), "position.json");
@@ -49,6 +56,12 @@ function create(options) {
     autoHideMenuBar: true,
     ...options,
   });
+  if (smoke) {
+    win.webContents.on("preload-error", (_event, _path, e) => trace(e.stack));
+    win.webContents.on("console-message", (_event, details) =>
+      trace(details.message),
+    );
+  }
   win.setMenu(null);
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (event) => event.preventDefault());
@@ -58,7 +71,7 @@ function call(win, script) {
   return win.webContents.executeJavaScript(script);
 }
 async function refresh() {
-  if (!stats || stats.webContents.isLoading()) return;
+  if (!stats || stats.webContents.isLoadingMainFrame()) return;
   const data = await call(panel, "JSON.stringify({logs:db.logs,font:db.font})");
   if (stats) await call(stats, "receive(" + data + ")");
 }
@@ -142,16 +155,6 @@ ipcMain.on("panel", (event, args) => {
   if (w === -4) return void journal();
   if (w === -5) return void refresh();
   if (w === -1) return panel.hide();
-  if (w === -2) {
-    const b = panel.getBounds();
-    dx = screen.getCursorScreenPoint().x - b.x - b.width / 2;
-  }
-  if (w === -3) {
-    center = Math.round(screen.getCursorScreenPoint().x - dx);
-    const b = panel.getBounds();
-    layout(b.width, b.height);
-    fs.writeFile(position, JSON.stringify({ center }), () => {});
-  }
   if (w <= 0 || !h) return;
   layout(w, h);
   panel.setAlwaysOnTop(Boolean(pin));
@@ -174,13 +177,15 @@ ipcMain.on("status", async (event, data) => {
 async function check() {
   const first = await call(
     panel,
-    `(()=>{db.title='测试';start();pause();pause();finish();a.out='一行';commit();settings();return db.logs.length===1&&document.body.innerText.includes('eeen正在专注')})()`,
+    `(()=>{db.title='测试';start();a.since-=2000;a.start-=2000;pause();pause();finish();a.out='一行';commit();settings();return db.logs.length===1&&document.body.innerText.includes('eeen正在专注')})()`,
   );
+  trace("panel=" + first + " visible=" + panel.isVisible());
   await journal();
   const second = await call(
     stats,
     `(()=>{period=2;reset();document.querySelector('.today').click();return subset.length===1})()`,
   );
+  trace("journal=" + second);
   if (!first || !second || !panel.isVisible()) throw Error("Smoke test failed");
   app.exit(0);
 }
@@ -208,6 +213,12 @@ app
       skipTaskbar: true,
       hasShadow: false,
     });
+    panel.on("will-move", (event, bounds) => {
+      event.preventDefault();
+      center = Math.round(bounds.x + bounds.width / 2);
+      layout(bounds.width, bounds.height);
+      fs.writeFileSync(position, JSON.stringify({ center }));
+    });
     panel.on("close", (e) => {
       if (!quitting) {
         e.preventDefault();
@@ -231,6 +242,7 @@ app
   })
   .catch((e) => {
     if (!smoke) dialog.showErrorBox("Still.", e.message);
+    trace(e.stack || e);
     console.error(e);
     app.exit(1);
   });

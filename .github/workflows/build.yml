@@ -29,7 +29,9 @@ jobs:
           $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Still.exe | Select-Object -First 1
           if (!$exe) { throw "Still.exe not found" }
           $app = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke-test' -PassThru
-          if (!$app.WaitForExit(60000) -or $app.ExitCode -ne 0) { throw "Installed app test failed" }
+          $finished = $app.WaitForExit(60000)
+          Get-Content "$env:TEMP/still-test.log" -ErrorAction SilentlyContinue
+          if (!$finished -or $app.ExitCode -ne 0) { throw "Installed app test failed, exit $($app.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: Windows

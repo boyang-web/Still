@@ -83,8 +83,7 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .brand,
-  .watch .handle {
+  .handle {
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
@@ -194,8 +193,43 @@
     text-align: center;
   }
   .handle {
+    position: relative;
+    -webkit-app-region: drag;
+  }
+  header.handle {
+    margin: -18px -26px 0;
+    padding: 26px 24px 12px 32px;
+  }
+  .watch .handle {
     padding: 18px 0 7px;
   }
+  .handle::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: calc(50% - 3px);
+    width: 12px;
+    height: 18px;
+    pointer-events: none;
+    background: radial-gradient(circle, #9d6148 1.35px, transparent 1.55px) 0
+      0 / 6px 6px;
+    opacity: 0.7;
+  }
+  .handle:hover::before {
+    opacity: 1;
+  }
+  .handle button {
+    -webkit-app-region: no-drag;
+    padding-inline: 3px;
+  }
+  .handle:active {
+    cursor: grabbing;
+  }
+  input,
+  textarea {
+    cursor: text;
+  }
+
   .clock {
     margin: auto;
     width: 118px;
@@ -548,6 +582,17 @@
   }
   function fit(show = 0) {
     send(m.offsetWidth, m.offsetHeight, +db.pin, show);
+    syncBar();
+  }
+  function syncBar() {
+    const bar = m.querySelector(":scope > .handle");
+    const buttons = bar
+      ? [...bar.querySelectorAll("button")].flatMap((el) => {
+          const box = el.getBoundingClientRect();
+          return [box.left, box.right];
+        })
+      : [];
+    send(-8, bar ? Math.max(0, bar.offsetHeight - m.scrollTop) : 0, ...buttons);
   }
   new ResizeObserver(() => fit()).observe(m);
   const modes = ["正计时", "倒计时", "番茄钟"];
@@ -673,7 +718,7 @@
     if (screenId === "home" && !idle) arm();
   });
   function page(id, html, cls = "") {
-    endDrag();
+    drag = false;
     cancelFold();
     screenId = id;
     m.className = cls;
@@ -932,39 +977,14 @@
     send(-7);
   }
   styleUI();
-  // Never capture a click on the entire bookmark. Only the brand is draggable.
-  function endDrag() {
-    if (!drag) return;
-    drag = false;
+  // Native title-bar dragging never captures form fields.
+  function setDragging(value) {
+    drag = value;
     arm();
   }
-  m.onpointerdown = (e) => {
-    endDrag();
-    if (
-      e.button !== 0 ||
-      !e.isPrimary ||
-      !e.target.closest(".brand,.watch .handle")
-    )
-      return;
-    e.preventDefault();
-    drag = { id: e.pointerId, start: e.screenX };
-    send(-2);
-  };
-  window.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    if (e.buttons !== 1 || e.pointerId !== drag.id) return endDrag();
-    if (Math.abs(e.screenX - drag.start) >= 4 || drag.moving) {
-      drag.moving = true;
-      send(-3);
-    }
-  });
-  for (const name of [
-    "pointerup",
-    "pointercancel",
-    "blur",
-    "lostpointercapture",
-  ])
-    window.addEventListener(name, endDrag, true);
+  m.addEventListener("scroll", syncBar);
+  document.fonts.addEventListener("loadingdone", syncBar);
+  window.addEventListener("resize", syncBar);
   window.addEventListener("focus", () => {
     if (screenId === "settings") send(-7);
   });

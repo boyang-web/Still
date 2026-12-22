@@ -4,11 +4,45 @@ import WebKit
 
 class Panel: NSPanel {
   override var canBecomeKey: Bool { true }
+  var headerHeight: CGFloat = 0
+  var controls: [ClosedRange<CGFloat>] = []
+  var grab: CGFloat?
+  func releaseBar() {
+    guard grab != nil else { return }
+    grab = nil
+    (contentView as? WKWebView)?.evaluateJavaScript("setDragging(false)")
+  }
+  override func resignKey() {
+    releaseBar()
+    super.resignKey()
+  }
   override func sendEvent(_ event: NSEvent) {
-    if event.type == .leftMouseDown {
+    let point = event.locationInWindow
+    switch event.type {
+    case .leftMouseDown:
+      releaseBar()
       if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
       makeKey()
-      if let web = contentView, firstResponder === self { makeFirstResponder(web) }
+      if frame.height - point.y < headerHeight
+        && !controls.contains(where: { $0.contains(point.x) })
+      {
+        grab = point.x
+        (contentView as? WKWebView)?.evaluateJavaScript("setDragging(true)")
+        return
+      }
+    case .leftMouseDragged:
+      if let grab, let f = screen?.visibleFrame {
+        let x = max(f.minX, min(f.maxX - frame.width, frame.minX + point.x - grab))
+        setFrameOrigin(NSPoint(x: x, y: f.maxY - frame.height))
+        UserDefaults.standard.set(frame.midX, forKey: "center")
+        return
+      }
+    case .leftMouseUp:
+      if grab != nil {
+        releaseBar()
+        return
+      }
+    default: break
     }
     super.sendEvent(event)
   }
@@ -34,7 +68,6 @@ class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
     backing: .buffered, defer: false)
   let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   var web: WKWebView!
-  var dx: CGFloat = 0
   var edgeAnchor: NSPoint?
   var edgeCheck: Timer?
   func trackEdge(_ enabled: Bool) {
@@ -197,12 +230,14 @@ class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigation
       panel.orderOut(nil)
       return
     }
-    if a[0] == -2 {
-      dx = NSEvent.mouseLocation.x - panel.frame.midX
+    if a[0] == -8 {
+      panel.headerHeight = a[1]
+      panel.controls = stride(from: 2, to: a.count - 1, by: 2).map {
+        CGFloat(a[$0] - 2)...CGFloat(a[$0 + 1] + 2)
+      }
+      if a[1] == 0 { panel.releaseBar() }
       return
     }
-    if a[0] == -3 && NSEvent.pressedMouseButtons & 1 == 0 { return }
-    if a[0] == -3 { def.set(Double(NSEvent.mouseLocation.x - dx), forKey: "center") }
     let w = a[0] > 0 ? a[0] : panel.frame.width
     let h = a[0] > 0 ? a[1] : panel.frame.height
     let x = def.object(forKey: "center") as? Double ?? f.maxX - 240
